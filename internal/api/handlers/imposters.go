@@ -105,7 +105,7 @@ func (h *ImpostersHandler) CreateImposter(w http.ResponseWriter, r *http.Request
 	}
 
 	// Validate protocol
-	validProtocols := map[string]bool{"http": true, "https": true, "tcp": true, "smtp": true}
+	validProtocols := map[string]bool{"http": true, "https": true, "tcp": true, "smtp": true, "grpc": true}
 	if !validProtocols[imp.Protocol] {
 		response.WriteError(w, http.StatusBadRequest, response.ErrCodeBadData, "unsupported protocol: "+imp.Protocol)
 		return
@@ -154,9 +154,9 @@ func (h *ImpostersHandler) CreateImposter(w http.ResponseWriter, r *http.Request
 		imp.ExtractCertMetadata()
 	}
 
-	// Start the imposter server first (HTTP, HTTPS, TCP, or SMTP)
+	// Start the imposter server first.
 	// This must happen before adding to repository so that auto-assigned port (port=0) is resolved
-	if (imp.Protocol == "http" || imp.Protocol == "https" || imp.Protocol == "tcp" || imp.Protocol == "smtp") && h.manager != nil {
+	if (imp.Protocol == "http" || imp.Protocol == "https" || imp.Protocol == "tcp" || imp.Protocol == "smtp" || imp.Protocol == "grpc") && h.manager != nil {
 		if err := h.manager.Start(&imp); err != nil {
 			response.WriteError(w, http.StatusBadRequest, response.ErrCodeResourceConflict,
 				"cannot start server: "+err.Error())
@@ -273,8 +273,8 @@ func (h *ImpostersHandler) ReplaceImposters(w http.ResponseWriter, r *http.Reque
 			return
 		}
 
-		// Start imposter server (HTTP, HTTPS, TCP, or SMTP)
-		if (imp.Protocol == "http" || imp.Protocol == "https" || imp.Protocol == "tcp" || imp.Protocol == "smtp") && h.manager != nil {
+		// Start imposter server
+		if h.manager != nil {
 			h.manager.Start(imp)
 		}
 

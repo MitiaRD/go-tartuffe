@@ -284,7 +284,7 @@ func (s *GRPCServer) handleBidiStream(ctx context.Context, stream grpc.ServerStr
 			return status.Errorf(codes.Internal, "failed to receive message: %v", err)
 		}
 
-		jsonBytes, err := protojson.Marshal(inputMsg)
+		jsonBytes, err := protojson.MarshalOptions{UseProtoNames: true}.Marshal(inputMsg)
 		if err != nil {
 			continue
 		}
@@ -336,7 +336,7 @@ func (s *GRPCServer) handleBidiStream(ctx context.Context, stream grpc.ServerStr
 
 // createGRPCRequest creates a GRPCRequest from a dynamic message
 func (s *GRPCServer) createGRPCRequest(ctx context.Context, inputMsg *dynamicpb.Message, fullMethod string) (*models.GRPCRequest, error) {
-	jsonBytes, err := protojson.Marshal(inputMsg)
+	jsonBytes, err := protojson.MarshalOptions{UseProtoNames: true}.Marshal(inputMsg)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to marshal request to JSON: %v", err)
 	}
