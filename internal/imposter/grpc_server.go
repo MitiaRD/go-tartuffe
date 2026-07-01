@@ -219,7 +219,7 @@ func (s *GRPCServer) handleClientStream(ctx context.Context, stream grpc.ServerS
 			return status.Errorf(codes.Internal, "failed to receive message: %v", err)
 		}
 
-		jsonBytes, err := protojson.Marshal(inputMsg)
+		jsonBytes, err := protojson.MarshalOptions{UseProtoNames: true}.Marshal(inputMsg)
 		if err != nil {
 			continue
 		}
