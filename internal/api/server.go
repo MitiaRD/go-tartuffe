@@ -276,8 +276,8 @@ func (s *Server) LoadImposters(imposters []models.Imposter) error {
 			return fmt.Errorf("failed to add imposter on port %d: %w", imp.Port, err)
 		}
 
-		// Start imposter server for HTTP protocol
-		if imp.Protocol == "http" && s.imposterManager != nil {
+		// Start imposter server
+		if s.imposterManager != nil {
 			if err := s.imposterManager.Start(imp); err != nil {
 				// Remove from repository if failed to start
 				s.repo.Delete(imp.Port)
@@ -309,7 +309,7 @@ func (s *Server) LoadPersistedImposters() error {
 
 	// Start imposter servers for loaded imposters
 	for _, imp := range imposters {
-		if imp.Protocol == "http" && s.imposterManager != nil {
+		if s.imposterManager != nil {
 			if err := s.imposterManager.Start(imp); err != nil {
 				log.Printf("warning: failed to start persisted imposter on port %d: %v", imp.Port, err)
 			} else {

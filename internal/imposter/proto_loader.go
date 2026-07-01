@@ -48,8 +48,9 @@ func (l *ProtoLoader) LoadProtos(baseDir string, protoFiles []string) error {
 		}
 	}
 
-	// Resolve proto file paths
+	// Resolve proto file paths and validate they exist
 	var resolvedFiles []string
+	var compileNames []string
 	for _, f := range protoFiles {
 		var fullPath string
 		if filepath.IsAbs(f) {
@@ -66,6 +67,16 @@ func (l *ProtoLoader) LoadProtos(baseDir string, protoFiles []string) error {
 		}
 
 		resolvedFiles = append(resolvedFiles, fullPath)
+		// Pass relative names to compiler so SourceResolver can find them via ImportPaths
+		if filepath.IsAbs(f) && baseDir != "" {
+			if rel, err := filepath.Rel(baseDir, f); err == nil {
+				compileNames = append(compileNames, rel)
+			} else {
+				compileNames = append(compileNames, f)
+			}
+		} else {
+			compileNames = append(compileNames, f)
+		}
 	}
 
 	if len(resolvedFiles) == 0 {
@@ -79,8 +90,8 @@ func (l *ProtoLoader) LoadProtos(baseDir string, protoFiles []string) error {
 		},
 	}
 
-	// Compile proto files
-	files, err := compiler.Compile(context.Background(), resolvedFiles...)
+	// Compile proto files using relative names so SourceResolver resolves correctly
+	files, err := compiler.Compile(context.Background(), compileNames...)
 	if err != nil {
 		return fmt.Errorf("failed to compile proto files: %w", err)
 	}
